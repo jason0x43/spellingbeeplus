@@ -57,9 +57,8 @@ try {
 
 	const server = serve({
 		fetch: app.fetch,
-		createServer: createServer,
+		...(process.env.USE_SSL === "true" ? { createServer, serverOptions } : {}),
 		port,
-		serverOptions,
 	});
 
 	// Enable websocket support for the server
