@@ -48,6 +48,14 @@ jobs:
             type=sha,format=long
             type=raw,value=latest,enable={{is_default_branch}}
 
+      # Records the base image's digest so portal notices when it's rebuilt
+      - name: Get portal labels
+        if: ${{ !inputs.deploy_only }}
+        id: portal
+        uses: jason0x43/portal-cli/labels@v0.7.0
+        with:
+          config: server/portal.toml
+
       - name: Build and push image
         if: ${{ !inputs.deploy_only }}
         uses: docker/build-push-action@v7
@@ -55,12 +63,14 @@ jobs:
           context: server
           push: true
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          labels: |
+            ${{ steps.meta.outputs.labels }}
+            ${{ steps.portal.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Deploy
-        uses: jason0x43/portal-cli@v0.6.0
+        uses: jason0x43/portal-cli@v0.7.0
         with:
           config: server/portal.toml
           # deploy_only redeploys whatever latest currently points to
