@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-      # For the GitHub OIDC token the tailnet step trades for tailnet access
+      # For the GitHub OIDC token the deploy trades for tailnet access
       id-token: write
 
     steps:
@@ -57,7 +57,7 @@ jobs:
       - name: Get portal labels
         if: ${{ !inputs.deploy_only }}
         id: portal
-        uses: jason0x43/portal-cli/labels@v0.13.0
+        uses: jason0x43/portal-cli/labels@v0.14.0
         with:
           config: server/portal.toml
 
@@ -73,20 +73,8 @@ jobs:
             ${{ steps.portal.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      # portal's ssh is reachable only on the tailnet. Join it as an ephemeral
-      # tag:ci node, authenticated by this job's GitHub OIDC token through a
-      # Tailscale federated identity (no stored secret), and wait until portal
-      # answers.
-      - name: Join the tailnet
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        with:
-          oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
-          audience: ${{ vars.TS_AUDIENCE }}
-          tags: tag:ci
-          ping: ${{ vars.DEPLOY_HOST }}
       - name: Deploy
-        uses: jason0x43/portal-cli@v0.13.0
+        uses: jason0x43/portal-cli@v0.14.0
         with:
           config: server/portal.toml
           # deploy_only redeploys whatever latest currently points to
@@ -95,3 +83,7 @@ jobs:
           user: ${{ vars.DEPLOY_USER }}
           ssh-key: ${{ secrets.DEPLOY_KEY }}
           known-hosts: ${{ secrets.DEPLOY_HOST_KEY }}
+          # portal's ssh is only on the tailnet: join it as an ephemeral tag:ci
+          # node through this repo's Tailscale federated identity
+          tailscale-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
+          tailscale-audience: ${{ vars.TS_AUDIENCE }}
