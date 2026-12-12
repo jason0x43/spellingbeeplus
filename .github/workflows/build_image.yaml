@@ -52,7 +52,7 @@ jobs:
       - name: Get portal labels
         if: ${{ !inputs.deploy_only }}
         id: portal
-        uses: jason0x43/portal-cli/labels@v0.12.0
+        uses: jason0x43/portal-cli/labels@v0.13.0
         with:
           config: server/portal.toml
 
@@ -70,7 +70,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Deploy
-        uses: jason0x43/portal-cli@v0.12.0
+        uses: jason0x43/portal-cli@v0.13.0
         with:
           config: server/portal.toml
           # deploy_only redeploys whatever latest currently points to
