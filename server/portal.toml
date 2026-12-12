@@ -1,6 +1,8 @@
 name = "spellingbeeplus"
 domain = "sbp.jason0x43.dev"
 port = 3000
+# Read-only root filesystem with a tmpfs /tmp; it writes only to /data
+hardened = true
 
 # Built and pushed by .github/workflows/build_image.yaml, which deploys it with
 # the portal-cli action
